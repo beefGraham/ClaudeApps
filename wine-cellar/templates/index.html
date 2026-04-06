@@ -6,287 +6,352 @@
     <title>Cave à Vin</title>
     <link rel="stylesheet" href="/static/css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <!-- Header -->
-    <header class="header">
-        <div class="header-content">
-            <div class="logo">
-                <span class="logo-icon">🍷</span>
-                <div>
-                    <h1>Cave à Vin</h1>
-                    <span class="logo-sub">Gestion de collection</span>
-                </div>
-            </div>
-            <nav class="nav">
-                <button class="nav-btn active" data-view="cellar">
-                    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                    Cave
-                </button>
-                <button class="nav-btn" data-view="stats">
-                    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                    Statistiques
-                </button>
-            </nav>
+
+<!-- ── Header ───────────────────────────────────────────────────────── -->
+<header class="header">
+    <div class="header-inner">
+        <a class="logo" href="#">
+            <span class="logo-icon">♟</span>
+            <span class="logo-text">Ma<strong>Cave</strong></span>
+        </a>
+
+        <nav class="nav">
+            <button class="nav-btn active" data-view="cellar">
+                <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                Ma Cave
+            </button>
+            <button class="nav-btn" data-view="stats">
+                <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                Statistiques
+            </button>
+        </nav>
+
+        <div class="header-actions">
+            <button class="btn-outline" id="btnImport" title="Importer un fichier Excel">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Importer Excel
+            </button>
             <button class="btn-primary" id="btnAddWine">
                 <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 Ajouter un vin
             </button>
         </div>
-    </header>
+    </div>
+</header>
 
-    <!-- Main -->
-    <main class="main">
-        <!-- Cave View -->
-        <div id="viewCellar" class="view active">
-            <!-- Filters -->
-            <div class="filters-bar">
-                <div class="search-box">
-                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input type="text" id="searchInput" placeholder="Rechercher un vin, appellation, vigneron...">
+<!-- ── Main ─────────────────────────────────────────────────────────── -->
+<main class="main">
+
+    <!-- Cave view -->
+    <div id="viewCellar" class="view active">
+        <div class="toolbar">
+            <div class="search-wrap">
+                <svg viewBox="0 0 24 24" class="search-icon"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="searchInput" type="text" class="search-input" placeholder="Rechercher vin, appellation, vigneron…">
+            </div>
+
+            <div class="filter-tabs">
+                <button class="tab active" data-color="">Tous</button>
+                <button class="tab" data-color="rouge">Rouge</button>
+                <button class="tab" data-color="blanc">Blanc</button>
+                <button class="tab" data-color="rosé">Rosé</button>
+                <button class="tab" data-color="pétillant">Pétillant</button>
+            </div>
+
+            <select id="sortSelect" class="sort-select">
+                <option value="created_at">Récents</option>
+                <option value="vintage">Millésime</option>
+                <option value="name">Nom A–Z</option>
+                <option value="rating">Mieux notés</option>
+                <option value="appellation">Appellation</option>
+            </select>
+        </div>
+
+        <div id="wineGrid" class="wine-grid">
+            <div class="skeleton-grid">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats view -->
+    <div id="viewStats" class="view">
+        <div class="stats-row">
+            <div class="kpi-card accent">
+                <div class="kpi-label">Bouteilles en cave</div>
+                <div class="kpi-value" id="statTotalBottles">—</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Références</div>
+                <div class="kpi-value" id="statTotalWines">—</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Note moyenne</div>
+                <div class="kpi-value" id="statAvgRating">—</div>
+            </div>
+        </div>
+        <div class="charts-row">
+            <div class="chart-panel">
+                <div class="chart-title">Répartition par couleur</div>
+                <div id="colorChart"></div>
+            </div>
+            <div class="chart-panel">
+                <div class="chart-title">Top pays</div>
+                <div id="countryChart"></div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- ── Add / Edit Modal ──────────────────────────────────────────────── -->
+<div id="modalWine" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" data-close="modalWine"></div>
+    <div class="modal-box">
+
+        <div class="modal-head">
+            <h2 class="modal-title" id="modalTitle">Ajouter un vin</h2>
+            <button class="icon-btn" data-close="modalWine" aria-label="Fermer">
+                <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <!-- Photo zone -->
+        <div class="photo-zone">
+            <div class="photo-thumb" id="photoThumb">
+                <div class="photo-ph" id="photoPh">
+                    <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 </div>
-                <div class="filter-pills">
-                    <button class="pill active" data-color="">Tous</button>
-                    <button class="pill rouge" data-color="rouge">Rouge</button>
-                    <button class="pill blanc" data-color="blanc">Blanc</button>
-                    <button class="pill rose" data-color="rosé">Rosé</button>
-                    <button class="pill petillant" data-color="pétillant">Pétillant</button>
+                <img id="capturedImage" class="thumb-img" alt="Bouteille" style="display:none">
+            </div>
+            <div class="photo-btns">
+                <button type="button" class="btn-ghost" id="btnCamera">
+                    <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    Caméra
+                </button>
+                <button type="button" class="btn-ghost" id="btnUpload">
+                    <svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                    Importer
+                </button>
+                <button type="button" class="btn-ai" id="btnAnalyze" style="display:none">
+                    <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    Analyser avec IA
+                </button>
+                <input type="file" id="fileInput" accept="image/*" style="display:none">
+            </div>
+            <div id="aiStatus" class="ai-status" style="display:none">
+                <span class="dot-pulse"></span> Analyse en cours…
+            </div>
+        </div>
+
+        <!-- Camera live -->
+        <div id="cameraSection" style="display:none" class="camera-box">
+            <video id="cameraStream" autoplay playsinline></video>
+            <div class="camera-ctrl">
+                <button type="button" class="shutter" id="btnCapture"><div class="shutter-ring"></div></button>
+                <button type="button" class="btn-ghost" id="btnCancelCamera">Annuler</button>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <form id="wineForm" class="wform">
+            <input type="hidden" id="wineId">
+
+            <div class="wrow">
+                <div class="wfield full">
+                    <label for="wineName">Nom du vin <span class="req">*</span></label>
+                    <input id="wineName" type="text" placeholder="Ex : Château Margaux" required>
                 </div>
-                <div class="sort-box">
-                    <select id="sortSelect">
-                        <option value="created_at">Récents en premier</option>
-                        <option value="vintage">Millésime</option>
-                        <option value="name">Nom</option>
-                        <option value="rating">Note</option>
-                        <option value="appellation">Appellation</option>
+            </div>
+            <div class="wrow">
+                <div class="wfield">
+                    <label for="wineColor">Couleur</label>
+                    <select id="wineColor">
+                        <option value="">Sélectionner</option>
+                        <option value="rouge">Rouge</option>
+                        <option value="blanc">Blanc</option>
+                        <option value="rosé">Rosé</option>
+                        <option value="pétillant">Pétillant</option>
+                        <option value="autre">Autre</option>
                     </select>
                 </div>
-            </div>
-
-            <!-- Wine Grid -->
-            <div id="wineGrid" class="wine-grid">
-                <div class="loading-state">
-                    <div class="spinner"></div>
-                    <p>Chargement de la cave...</p>
+                <div class="wfield">
+                    <label for="wineVintage">Millésime</label>
+                    <input id="wineVintage" type="number" placeholder="2018" min="1800" max="2099">
                 </div>
             </div>
-        </div>
-
-        <!-- Stats View -->
-        <div id="viewStats" class="view">
-            <div class="stats-grid">
-                <div class="stat-card large">
-                    <div class="stat-icon">🍾</div>
-                    <div class="stat-info">
-                        <div class="stat-value" id="statTotalBottles">—</div>
-                        <div class="stat-label">Bouteilles en cave</div>
+            <div class="wrow">
+                <div class="wfield">
+                    <label for="wineAppellation">Appellation</label>
+                    <input id="wineAppellation" type="text" placeholder="Pomerol, Chablis…">
+                </div>
+                <div class="wfield">
+                    <label for="wineVigneron">Vigneron / Domaine</label>
+                    <input id="wineVigneron" type="text" placeholder="Domaine XY">
+                </div>
+            </div>
+            <div class="wrow">
+                <div class="wfield">
+                    <label for="wineRegion">Région</label>
+                    <input id="wineRegion" type="text" placeholder="Bordeaux, Bourgogne…">
+                </div>
+                <div class="wfield">
+                    <label for="wineCountry">Pays</label>
+                    <input id="wineCountry" type="text" placeholder="France, Italie…">
+                </div>
+            </div>
+            <div class="wrow">
+                <div class="wfield">
+                    <label for="wineGrape">Cépage(s)</label>
+                    <input id="wineGrape" type="text" placeholder="Merlot, Chardonnay…">
+                </div>
+                <div class="wfield">
+                    <label for="wineQuantity">Quantité</label>
+                    <input id="wineQuantity" type="number" value="1" min="0" max="9999">
+                </div>
+            </div>
+            <div class="wrow">
+                <div class="wfield">
+                    <label for="winePrice">Prix (€)</label>
+                    <input id="winePrice" type="number" placeholder="25.00" min="0" step="0.01">
+                </div>
+                <div class="wfield">
+                    <label>Note personnelle</label>
+                    <div class="star-row" id="starRow">
+                        <button type="button" class="star" data-v="1">★</button>
+                        <button type="button" class="star" data-v="2">★</button>
+                        <button type="button" class="star" data-v="3">★</button>
+                        <button type="button" class="star" data-v="4">★</button>
+                        <button type="button" class="star" data-v="5">★</button>
                     </div>
+                    <input type="hidden" id="wineRating">
                 </div>
-                <div class="stat-card">
-                    <div class="stat-icon">📋</div>
-                    <div class="stat-info">
-                        <div class="stat-value" id="statTotalWines">—</div>
-                        <div class="stat-label">Références</div>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">⭐</div>
-                    <div class="stat-info">
-                        <div class="stat-value" id="statAvgRating">—</div>
-                        <div class="stat-label">Note moyenne</div>
-                    </div>
+            </div>
+            <div class="wrow">
+                <div class="wfield full">
+                    <label for="wineNotes">Notes de dégustation</label>
+                    <textarea id="wineNotes" placeholder="Arômes, saveurs, accords mets-vins…"></textarea>
                 </div>
             </div>
 
-            <div class="charts-grid">
-                <div class="chart-card">
-                    <h3>Répartition par couleur</h3>
-                    <div id="colorChart" class="color-chart"></div>
-                </div>
-                <div class="chart-card">
-                    <h3>Top pays</h3>
-                    <div id="countryChart" class="country-chart"></div>
-                </div>
+            <div class="wform-actions">
+                <button type="button" class="btn-ghost" data-close="modalWine">Annuler</button>
+                <button type="submit" class="btn-primary" id="btnSubmit">
+                    <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+                    Enregistrer
+                </button>
             </div>
-        </div>
-    </main>
+        </form>
+    </div>
+</div>
 
-    <!-- Add/Edit Wine Modal -->
-    <div id="modalWine" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-        <div class="modal-overlay" id="modalOverlay"></div>
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 id="modalTitle">Ajouter un vin</h2>
-                <button class="modal-close" id="btnCloseModal" aria-label="Fermer">
+<!-- ── Detail Modal ──────────────────────────────────────────────────── -->
+<div id="modalDetail" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="modalDetail"></div>
+    <div class="modal-box detail-box">
+        <div class="modal-head">
+            <h2 class="modal-title" id="detailName">Détail</h2>
+            <div class="head-actions">
+                <button class="icon-btn" id="btnEditDetail" title="Modifier">
+                    <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button class="icon-btn danger" id="btnDeleteDetail" title="Supprimer">
+                    <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                </button>
+                <button class="icon-btn" data-close="modalDetail" aria-label="Fermer">
                     <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </div>
+        </div>
+        <div id="detailBody" class="detail-body"></div>
+    </div>
+</div>
 
-            <!-- Photo Capture -->
-            <div class="photo-section">
-                <div class="photo-preview" id="photoPreview">
-                    <div class="photo-placeholder" id="photoPlaceholder">
-                        <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                        <span>Photo de la bouteille</span>
+<!-- ── Import Excel Modal ────────────────────────────────────────────── -->
+<div id="modalImport" class="modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <div class="modal-backdrop" data-close="modalImport"></div>
+    <div class="modal-box import-box">
+        <div class="modal-head">
+            <h2 class="modal-title" id="importTitle">Importer depuis Excel</h2>
+            <button class="icon-btn" data-close="modalImport" aria-label="Fermer">
+                <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <div class="import-body">
+            <!-- Step 1: choose file -->
+            <div id="importStep1" class="import-step">
+                <div class="import-info">
+                    <div class="import-info-icon">
+                        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                     </div>
-                    <img id="capturedImage" class="captured-img" alt="Bouteille de vin" style="display:none">
+                    <div>
+                        <p class="import-info-title">Importez votre cave depuis un fichier Excel (.xlsx)</p>
+                        <p class="import-info-sub">Téléchargez le modèle, remplissez-le et importez-le ici.</p>
+                    </div>
                 </div>
-                <div class="photo-actions">
-                    <button type="button" class="btn-secondary" id="btnCamera">
-                        <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                        Prendre une photo
-                    </button>
-                    <button type="button" class="btn-secondary" id="btnUpload">
-                        <svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
-                        Importer
-                    </button>
-                    <button type="button" class="btn-analyze" id="btnAnalyze" style="display:none">
-                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-                        Analyser avec IA
-                    </button>
-                    <input type="file" id="fileInput" accept="image/*" style="display:none">
+
+                <a href="/api/import-template" class="btn-outline download-btn" download>
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Télécharger le modèle Excel
+                </a>
+
+                <div class="drop-zone" id="dropZone">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <p>Glissez-déposez votre fichier ici</p>
+                    <p class="drop-sub">ou</p>
+                    <label class="btn-outline" for="xlsxInput">Choisir un fichier</label>
+                    <input type="file" id="xlsxInput" accept=".xlsx,.xls" style="display:none">
                 </div>
-                <div id="analyzeStatus" class="analyze-status" style="display:none">
-                    <div class="spinner small"></div>
-                    <span>Analyse en cours...</span>
+
+                <div class="import-cols-hint">
+                    <p class="hint-title">Colonnes attendues :</p>
+                    <div class="hint-cols">
+                        <span class="hint-col required">Nom *</span>
+                        <span class="hint-col">Appellation</span>
+                        <span class="hint-col">Couleur</span>
+                        <span class="hint-col">Millésime</span>
+                        <span class="hint-col">Vigneron</span>
+                        <span class="hint-col">Région</span>
+                        <span class="hint-col">Pays</span>
+                        <span class="hint-col">Cépage</span>
+                        <span class="hint-col">Quantité</span>
+                        <span class="hint-col">Prix (€)</span>
+                        <span class="hint-col">Note (1-5)</span>
+                        <span class="hint-col">Notes de dégustation</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- Camera Stream -->
-            <div id="cameraSection" class="camera-section" style="display:none">
-                <video id="cameraStream" autoplay playsinline></video>
-                <div class="camera-controls">
-                    <button type="button" class="btn-capture" id="btnCapture">
-                        <div class="capture-inner"></div>
-                    </button>
-                    <button type="button" class="btn-secondary" id="btnCancelCamera">Annuler</button>
+            <!-- Step 2: loading -->
+            <div id="importStep2" class="import-step" style="display:none">
+                <div class="import-loading">
+                    <div class="spinner-chess"></div>
+                    <p>Import en cours…</p>
                 </div>
             </div>
 
-            <!-- Form -->
-            <form id="wineForm" class="wine-form">
-                <input type="hidden" id="wineId">
-
-                <div class="form-row">
-                    <div class="form-group full">
-                        <label for="wineName">Nom du vin *</label>
-                        <input type="text" id="wineName" placeholder="Ex: Château Margaux" required>
-                    </div>
+            <!-- Step 3: result -->
+            <div id="importStep3" class="import-step" style="display:none">
+                <div id="importResult"></div>
+                <div class="import-actions">
+                    <button class="btn-ghost" data-close="modalImport">Fermer</button>
+                    <button class="btn-primary" id="btnImportAnother">Importer un autre fichier</button>
                 </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="wineColor">Couleur</label>
-                        <select id="wineColor">
-                            <option value="">Sélectionner</option>
-                            <option value="rouge">Rouge</option>
-                            <option value="blanc">Blanc</option>
-                            <option value="rosé">Rosé</option>
-                            <option value="pétillant">Pétillant</option>
-                            <option value="autre">Autre</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="wineVintage">Millésime</label>
-                        <input type="number" id="wineVintage" placeholder="Ex: 2018" min="1800" max="2099">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="wineAppellation">Appellation</label>
-                        <input type="text" id="wineAppellation" placeholder="Ex: Pomerol, Chablis...">
-                    </div>
-                    <div class="form-group">
-                        <label for="wineVigneron">Vigneron / Domaine</label>
-                        <input type="text" id="wineVigneron" placeholder="Ex: Domaine de la Romanée-Conti">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="wineRegion">Région</label>
-                        <input type="text" id="wineRegion" placeholder="Ex: Bordeaux, Bourgogne...">
-                    </div>
-                    <div class="form-group">
-                        <label for="wineCountry">Pays</label>
-                        <input type="text" id="wineCountry" placeholder="Ex: France, Italie...">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="wineGrape">Cépage(s)</label>
-                        <input type="text" id="wineGrape" placeholder="Ex: Merlot, Cabernet Sauvignon...">
-                    </div>
-                    <div class="form-group">
-                        <label for="wineQuantity">Quantité</label>
-                        <input type="number" id="wineQuantity" value="1" min="0" max="9999">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="winePrice">Prix (€)</label>
-                        <input type="number" id="winePrice" placeholder="Ex: 25.00" min="0" step="0.01">
-                    </div>
-                    <div class="form-group">
-                        <label>Note personnelle</label>
-                        <div class="rating-input" id="ratingInput">
-                            <button type="button" class="star" data-value="1">★</button>
-                            <button type="button" class="star" data-value="2">★</button>
-                            <button type="button" class="star" data-value="3">★</button>
-                            <button type="button" class="star" data-value="4">★</button>
-                            <button type="button" class="star" data-value="5">★</button>
-                        </div>
-                        <input type="hidden" id="wineRating">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group full">
-                        <label for="wineNotes">Notes de dégustation</label>
-                        <textarea id="wineNotes" placeholder="Arômes, saveurs, accord mets-vins..."></textarea>
-                    </div>
-                </div>
-
-                <div class="form-actions">
-                    <button type="button" class="btn-secondary" id="btnCancelForm">Annuler</button>
-                    <button type="submit" class="btn-primary">
-                        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                        Enregistrer
-                    </button>
-                </div>
-            </form>
+            </div>
         </div>
     </div>
+</div>
 
-    <!-- Wine Detail Modal -->
-    <div id="modalDetail" class="modal" role="dialog" aria-modal="true">
-        <div class="modal-overlay" id="detailOverlay"></div>
-        <div class="modal-content detail-modal">
-            <div class="modal-header">
-                <h2 id="detailTitle">Détail du vin</h2>
-                <div class="modal-header-actions">
-                    <button class="btn-icon" id="btnEditDetail" title="Modifier">
-                        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                    </button>
-                    <button class="btn-icon danger" id="btnDeleteDetail" title="Supprimer">
-                        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-                    </button>
-                    <button class="modal-close" id="btnCloseDetail" aria-label="Fermer">
-                        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                    </button>
-                </div>
-            </div>
-            <div id="detailContent" class="detail-content"></div>
-        </div>
-    </div>
+<!-- ── Toast ──────────────────────────────────────────────────────────── -->
+<div id="toast" class="toast" role="alert" aria-live="polite"></div>
 
-    <!-- Toast -->
-    <div id="toast" class="toast" role="alert" aria-live="polite"></div>
-
-    <script src="/static/js/app.js"></script>
+<script src="/static/js/app.js"></script>
 </body>
 </html>
